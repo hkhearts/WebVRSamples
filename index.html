@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="utf-8">
+  <title>Quest 3 WebXR VR</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+  <!-- A-Frame -->
+  <script src="https://aframe.io/releases/1.5.0/aframe.min.js"></script>
+</head>
+
+<body>
+  <a-scene
+    vr-mode-ui="enabled: true"
+    webxr="optionalFeatures: local-floor, bounded-floor"
+    background="color: #111">
+
+    <!-- PLAYER RIG -->
+    <a-entity id="rig" joystick-move position="0 0 0">
+      <a-camera
+        position="0 1.6 0"
+        look-controls
+        wasd-controls="enabled:false">
+      </a-camera>
+    </a-entity>
+
+    <!-- CUBE -->
+    <a-box
+      position="0 1.5 -3"
+      rotation="0 45 0"
+      color="#4CC3D9"
+      depth="1"
+      height="1"
+      width="1">
+    </a-box>
+
+    <!-- FLOOR -->
+    <a-plane
+      rotation="-90 0 0"
+      width="30"
+      height="30"
+      color="#7BC8A4">
+    </a-plane>
+
+    <!-- LIGHT -->
+    <a-light type="ambient" intensity="1"></a-light>
+
+    <!-- MOVEMENT SCRIPT -->
+    <script>
+      AFRAME.registerComponent('joystick-move', {
+        schema: { speed: { default: 0.08 } },
+
+        init: function () {
+          this.rig = document.querySelector('#rig');
+        },
+
+        tick: function () {
+          const gamepads = navigator.getGamepads();
+          if (!gamepads) return;
+
+          for (let i = 0; i < gamepads.length; i++) {
+            const gp = gamepads[i];
+            if (!gp || !gp.axes) continue;
+
+            // Left joystick Y axis
+            const yAxis = gp.axes[3];
+
+            if (Math.abs(yAxis) > 0.1) {
+              this.rig.object3D.position.z += yAxis * this.data.speed;
+            }
+          }
+        }
+      });
+    </script>
+
+  </a-scene>
+</body>
+</html>
